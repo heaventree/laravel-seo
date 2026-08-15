@@ -1,0 +1,34 @@
+{
+    "name": "heaventree/laravel-seo",
+    "description": "SEO management for Laravel: per-model meta storage, title templates, Open Graph, Twitter cards, structured data, and headless JSON output.",
+    "type": "library",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Heaventree Digital",
+            "homepage": "https://heaventree.ie"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "illuminate/database": "^11.0|^12.0|^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Heaventree\\Seo\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Heaventree\\Seo\\SeoServiceProvider"
+            ],
+            "aliases": {
+                "Seo": "Heaventree\\Seo\\Facades\\Seo"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
