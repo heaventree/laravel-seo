@@ -6,14 +6,14 @@ layer SEOPress provides on WordPress, for Laravel.
 
 Proprietary — see [LICENSE.md](LICENSE.md).
 
-## Status: v0.1.0 — storage, resolution chain, and both render paths
+## Status: v0.2.0 — admin UI
 
 Built to the specification in the AI SEO MCP repo
 (`docs/laravel-seo-package-spec.md`), which records the audit of eight
 existing Laravel SEO packages and the findings from two live Heaventree
 Laravel sites that motivated it.
 
-Shipped in this version:
+Shipped in v0.1.0:
 
 - Polymorphic `seo_meta` storage + `HasSeo` trait
 - Five-level resolution chain
@@ -23,8 +23,43 @@ Shipped in this version:
 - Multiple JSON-LD blocks per page
 - Social fallbacks (Twitter inherits Open Graph inherits general)
 
-Not yet built: admin UI, sitemaps, redirects, MCP adapter. See
-*Roadmap* below.
+Shipped in v0.2.0 — the piece that actually matters for FADO/DAI: a
+per-record SEO editor that needs no developer and no deploy.
+
+- List + edit views per registered model, with live character counters
+  against the 60/155-char guidance
+- Standalone, pre-compiled Tailwind stylesheet (`public/vendor/heaventree-seo/app.css`,
+  built via the real Tailwind CLI against this package's own views —
+  no CDN, no dependency on the host app's build, no Filament/Livewire)
+- Routes registered only when explicitly enabled in config, with model
+  access restricted to a config-registered allowlist (never instantiates
+  a class named directly in the URL)
+- **No default auth middleware** — see *Security* below, this needs your
+  attention before deploying
+
+**Known limitation**: `noindex`/`nofollow` are stored tri-state (`null` =
+inherit, `true`/`false` = explicit), but the current checkbox UI is
+binary — an unchecked box can't yet distinguish "explicitly allow
+indexing" from "no opinion, inherit the default." Both display
+unchecked. A proper tri-state control is a small follow-up, not done yet.
+
+Not yet built: sitemaps, redirects, MCP adapter. See *Roadmap* below.
+
+## Security
+
+The admin routes are **not protected by any auth middleware by default**
+— `config('heaventree-seo.admin.middleware')` is `['web']` only. This
+package has no way to know which auth guard a host app uses (DAI and
+FADO already differ), so it refuses to guess. **You must add your own**
+before setting `admin.enabled` to `true`:
+
+```php
+'middleware' => ['web', 'auth', 'can:manage-seo'],
+// or, for a named guard:
+'middleware' => ['web', 'auth:admin'],
+```
+
+Left unset, these routes are reachable by anyone who finds the URL.
 
 ## Install
 
@@ -181,6 +216,44 @@ Deliberately a callable rather than a table name — existing Heaventree
 Laravel sites store settings in incompatible shapes, so the host
 application supplies the lookup instead of the package assuming one.
 
+## Admin UI
+
+Disabled by default. Enable it and register which models are manageable:
+
+```php
+// config/heaventree-seo.php
+'admin' => [
+    'enabled' => true,
+    'route_prefix' => 'admin/seo',
+    'middleware' => ['web', 'auth', 'can:manage-seo'], // see Security above
+    'models' => [
+        'products' => [
+            'label' => 'Products',
+            'model' => \App\Models\Product::class,
+            'title_column' => 'name',
+            'search_columns' => ['name'],
+        ],
+        'pages' => [
+            'label' => 'Pages',
+            'model' => \App\Models\CmsPage::class,
+            'title_column' => 'title',
+            'search_columns' => ['title', 'slug'],
+        ],
+    ],
+],
+```
+
+Then publish the compiled stylesheet:
+
+```bash
+php artisan vendor:publish --tag=heaventree-seo-assets
+```
+
+`/admin/seo/products` lists every product with its stored SEO status
+(Set / Partial / Inherited); `/admin/seo/products/{id}/edit` is the form.
+Views are publishable (`--tag=heaventree-seo-views`) if a site wants to
+fold the UI into its own admin layout instead of the standalone one.
+
 ## Retrofitting an existing site
 
 Both audited sites render via a layout using `@yield('title')` /
@@ -213,7 +286,8 @@ php tests/logic-harness.php
 | Storage, trait, resolution chain | done |
 | Blade + headless rendering | done |
 | Title templates | done |
-| **Admin UI** | next — the piece that makes meta editable without a developer and a deploy |
+| Admin UI (list + edit, per record) | done |
+| Tri-state noindex/nofollow control | next — small, current checkbox UI is a known simplification |
 | Schema presets (LocalBusiness, Product, Article, FAQ, Breadcrumb) | planned |
 | Sitemaps | planned |
 | Redirects | planned |

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Heaventree\Seo;
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class SeoServiceProvider extends ServiceProvider
@@ -30,6 +31,17 @@ class SeoServiceProvider extends ServiceProvider
         ], 'heaventree-seo-migrations');
 
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+        $this->loadViewsFrom(__DIR__ . '/../resources/views', 'heaventree-seo');
+
+        $this->publishes([
+            __DIR__ . '/../resources/views' => resource_path('views/vendor/heaventree-seo'),
+        ], 'heaventree-seo-views');
+
+        $this->publishes([
+            __DIR__ . '/../public' => public_path('vendor/heaventree-seo'),
+        ], 'heaventree-seo-assets');
+
+        $this->registerAdminRoutes();
 
         // Renders the full head block. Optionally takes the model whose SEO
         // values should be used: @seo($product)
@@ -40,5 +52,17 @@ class SeoServiceProvider extends ServiceProvider
                 ? '<?php echo app(\Heaventree\Seo\SeoManager::class)->render(); ?>'
                 : '<?php echo app(\Heaventree\Seo\SeoManager::class)->for(' . $expression . ')->render(); ?>';
         });
+    }
+
+    protected function registerAdminRoutes(): void
+    {
+        if (! $this->app['config']->get('heaventree-seo.admin.enabled', false)) {
+            return;
+        }
+
+        Route::prefix($this->app['config']->get('heaventree-seo.admin.route_prefix', 'admin/seo'))
+            ->middleware((array) $this->app['config']->get('heaventree-seo.admin.middleware', ['web']))
+            ->name('heaventree-seo.')
+            ->group(__DIR__ . '/routes/admin.php');
     }
 }

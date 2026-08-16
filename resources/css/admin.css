@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    /*
+     * Named component classes rather than long Tailwind chains repeated
+     * across every view — keeps the Blade files readable and gives the
+     * host app one place to override look-and-feel if it publishes and
+     * edits the CSS source.
+     */
+    .hvt-card {
+        @apply bg-white rounded-lg border border-slate-200 shadow-sm;
+    }
+    .hvt-input {
+        @apply block w-full rounded-md border-slate-300 shadow-sm text-sm
+               focus:border-brand-500 focus:ring-brand-500;
+    }
+    .hvt-textarea {
+        @apply hvt-input;
+    }
+    .hvt-label {
+        @apply block text-sm font-medium text-slate-700 mb-1;
+    }
+    .hvt-hint {
+        @apply mt-1 text-xs text-slate-500;
+    }
+    .hvt-btn-primary {
+        @apply inline-flex items-center px-4 py-2 rounded-md bg-brand-600
+               text-white text-sm font-medium hover:bg-brand-700
+               focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500;
+    }
+    .hvt-btn-secondary {
+        @apply inline-flex items-center px-4 py-2 rounded-md bg-white
+               text-slate-700 text-sm font-medium border border-slate-300
+               hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500;
+    }
+    .hvt-badge {
+        @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
+    }
+    .hvt-badge-set {
+        @apply hvt-badge bg-emerald-100 text-emerald-800;
+    }
+    .hvt-badge-inherited {
+        @apply hvt-badge bg-amber-100 text-amber-800;
+    }
+    .hvt-badge-missing {
+        @apply hvt-badge bg-slate-100 text-slate-600;
+    }
+}

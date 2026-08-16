@@ -82,4 +82,51 @@ return [
 
     'settings_resolver' => null,
 
+    /*
+    |---------------------------------------------------------------------
+    | Admin UI
+    |---------------------------------------------------------------------
+    |
+    | Lets non-developers edit a record's stored SEO values without a
+    | deploy -- the reason this package has an admin UI at all. Disabled
+    | by default; a host app opts in and registers which models are
+    | manageable.
+    |
+    | 'models' keys become the {type} route segment, so keep them
+    | URL-safe. 'title_column' is the attribute shown in the list view
+    | and used as a fallback title token; 'search_columns' powers the
+    | list search box.
+    |
+    |   'models' => [
+    |       'products' => [
+    |           'label'          => 'Products',
+    |           'model'          => \App\Models\Product::class,
+    |           'title_column'   => 'name',
+    |           'search_columns' => ['name'],
+    |       ],
+    |       'pages' => [
+    |           'label'          => 'Pages',
+    |           'model'          => \App\Models\CmsPage::class,
+    |           'title_column'   => 'title',
+    |           'search_columns' => ['title', 'slug'],
+    |       ],
+    |   ],
+    |
+    */
+
+    'admin' => [
+        'enabled' => false,
+        'route_prefix' => 'admin/seo',
+        // 'web' only by default -- the package has no way to know which
+        // auth guard or middleware a host app uses (DAI and FADO already
+        // differ). Add your own auth middleware here, e.g.
+        // ['web', 'auth', 'can:manage-seo'] or ['web', 'auth:admin'].
+        // Left open, these routes are reachable by anyone.
+        'middleware' => ['web'],
+        'per_page' => 25,
+        'models' => [
+            //
+        ],
+    ],
+
 ];
