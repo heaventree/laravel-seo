@@ -42,6 +42,8 @@ class SeoServiceProvider extends ServiceProvider
         ], 'heaventree-seo-assets');
 
         $this->registerAdminRoutes();
+        $this->registerPublicRoutes();
+        $this->registerMiddleware();
 
         // Renders the full head block. Optionally takes the model whose SEO
         // values should be used: @seo($product)
@@ -64,5 +66,44 @@ class SeoServiceProvider extends ServiceProvider
             ->middleware((array) $this->app['config']->get('heaventree-seo.admin.middleware', ['web']))
             ->name('heaventree-seo.')
             ->group(__DIR__ . '/routes/admin.php');
+    }
+
+    /**
+     * robots.txt and the XML sitemaps -- both opt-in and both null/false
+     * by default, so a host app already serving its own never collides
+     * with this package over the route.
+     */
+    protected function registerPublicRoutes(): void
+    {
+        $robotsRoute = $this->app['config']->get('heaventree-seo.robots.route');
+        if ($robotsRoute) {
+            Route::get($robotsRoute, [Http\Controllers\PublicSeoController::class, 'robots']);
+        }
+
+        if ($this->app['config']->get('heaventree-seo.sitemap.enabled', false)) {
+            Route::get(
+                $this->app['config']->get('heaventree-seo.sitemap.route_index', '/sitemap_index.xml'),
+                [Http\Controllers\PublicSeoController::class, 'sitemapIndex']
+            );
+            Route::get(
+                $this->app['config']->get('heaventree-seo.sitemap.route_file', '/{name}-sitemap.xml'),
+                [Http\Controllers\PublicSeoController::class, 'sitemap']
+            )->where('name', '[a-z0-9_-]+');
+        }
+    }
+
+    /**
+     * Registers 'seo-redirects' as a route middleware alias -- a host app
+     * adds it to its own stack itself (global middleware or a route
+     * group); this package never injects itself into every request
+     * unasked.
+     */
+    protected function registerMiddleware(): void
+    {
+        if (! $this->app['config']->get('heaventree-seo.redirects.enabled', false)) {
+            return;
+        }
+
+        $this->app['router']->aliasMiddleware('seo-redirects', Http\Middleware\RedirectMiddleware::class);
     }
 }

@@ -1,8 +1,8 @@
 {
     "name": "heaventree/laravel-seo",
-    "description": "SEO management for Laravel: per-model meta storage, title templates, Open Graph, Twitter cards, structured data, and headless JSON output.",
+    "description": "LV SEO Plugin — the one Laravel SEO package: per-model meta storage, title templates, Open Graph, Twitter cards, pluggable structured data (LocalBusiness/Product/Category), XML sitemaps, redirects, robots.txt, alt-text auditing, and an admin dashboard. The SEOPress equivalent for Laravel.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Heaventree Digital",

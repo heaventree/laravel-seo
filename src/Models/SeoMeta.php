@@ -34,6 +34,21 @@ class SeoMeta extends Model
 
     public function toSeoData(): SeoData
     {
+        $schema = $this->schema ?? [];
+
+        // schema_type/schema_data (the registered builder path) and a raw
+        // 'schema' JSON-LD block are not mutually exclusive -- a record
+        // can have both a typed Product schema AND a hand-written extra
+        // block, so the built block is appended, never replacing what was
+        // already stored.
+        if ($this->schema_type) {
+            $built = \Heaventree\Seo\Schema\SchemaRegistry::build($this->schema_type, $schema);
+            if ($built !== null) {
+                $schema = SeoData::make(['schema' => $schema])->schema;
+                $schema[] = $built;
+            }
+        }
+
         return SeoData::make([
             'title' => $this->title,
             'description' => $this->description,
@@ -50,7 +65,7 @@ class SeoMeta extends Model
             'twitter_title' => $this->twitter_title,
             'twitter_description' => $this->twitter_description,
             'twitter_image' => $this->twitter_image,
-            'schema' => $this->schema ?? [],
+            'schema' => $schema,
         ]);
     }
 }

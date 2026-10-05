@@ -25,6 +25,14 @@
             @endif
         </header>
 
+        <nav class="mb-6 flex flex-wrap gap-2 text-sm">
+            @foreach (config('heaventree-seo.admin.models', []) as $slug => $model)
+                <a href="{{ route('heaventree-seo.index', $slug) }}" class="px-3 py-1.5 rounded-md border border-slate-200 hover:bg-slate-100">{{ $model['label'] ?? ucfirst($slug) }}</a>
+            @endforeach
+            <a href="{{ route('heaventree-seo.redirects.index') }}" class="px-3 py-1.5 rounded-md border border-slate-200 hover:bg-slate-100">Redirects</a>
+            <a href="{{ route('heaventree-seo.tools.index') }}" class="px-3 py-1.5 rounded-md border border-slate-200 hover:bg-slate-100">Tools</a>
+        </nav>
+
         @if (session('heaventree-seo-status'))
             <div class="hvt-card mb-6 px-4 py-3 border-emerald-200 bg-emerald-50 text-emerald-800 text-sm">
                 {{ session('heaventree-seo-status') }}

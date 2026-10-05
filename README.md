@@ -1,65 +1,41 @@
-# Heaventree SEO for Laravel
+# LV SEO Plugin
 
-Per-model SEO storage, title templates, Open Graph, Twitter cards,
-structured data, and headless JSON output — the storage and rendering
-layer SEOPress provides on WordPress, for Laravel.
+**This is the one Laravel SEO plugin.** Every LV site — new builds and WordPress migrations alike — references this repo and only this repo for SEO. If you find another "laravel-seo-*" storage/rendering package anywhere in the Heaventree org, it's stale; this is the one that's current.
 
-Proprietary — see [LICENSE.md](LICENSE.md).
+Per-model SEO storage, title templates, Open Graph, Twitter cards, pluggable structured data, XML sitemaps, redirects, robots.txt, alt-text auditing, and an admin dashboard — the SEOPress equivalent for Laravel. Separate concern from [`laravel-seo-mcp`](https://github.com/heaventree/laravel-seo-mcp), which is the AI/MCP tool layer that calls into this package (same split as AI SEO MCP → SEOPress on the WordPress side) — this repo has no AI/MCP code of its own.
 
-## Status: v0.2.0 — admin UI
+MIT licensed — see [LICENSE](LICENSE).
 
-Built to the specification in the AI SEO MCP repo
-(`docs/laravel-seo-package-spec.md`), which records the audit of eight
-existing Laravel SEO packages and the findings from two live Heaventree
-Laravel sites that motivated it.
+## Status: v0.3.0
 
-Shipped in v0.1.0:
+Generalized from the first real WordPress→Laravel migration (johnkeoghs.ie)'s bespoke SEO system — built by Heaventree's own dev team during that migration, confirmed theirs to reuse. That system turned out to already be SEOPress-equivalent (redirects, sitemaps, robots.txt, schema, content analysis, alt-text coverage all present and working); this version generalizes it out of one site into the shared package rather than copy-pasting it into every future migration.
 
-- Polymorphic `seo_meta` storage + `HasSeo` trait
-- Five-level resolution chain
-- Title templates with `%%token%%` syntax
-- Blade rendering (`@seo`)
-- Headless JSON/array output
-- Multiple JSON-LD blocks per page
-- Social fallbacks (Twitter inherits Open Graph inherits general)
+Shipped in v0.1.0/v0.2.0:
 
-Shipped in v0.2.0 — the piece that actually matters for FADO/DAI: a
-per-record SEO editor that needs no developer and no deploy.
+- Polymorphic `seo_meta` storage + `HasSeo` trait, five-level resolution chain
+- Title templates, Blade rendering (`@seo`), headless JSON output
+- Admin UI: list + edit per registered model
 
-- List + edit views per registered model, with live character counters
-  against the 60/155-char guidance
-- Standalone, pre-compiled Tailwind stylesheet (`public/vendor/heaventree-seo/app.css`,
-  built via the real Tailwind CLI against this package's own views —
-  no CDN, no dependency on the host app's build, no Filament/Livewire)
-- Routes registered only when explicitly enabled in config, with model
-  access restricted to a config-registered allowlist (never instantiates
-  a class named directly in the URL)
-- **No default auth middleware** — see *Security* below, this needs your
-  attention before deploying
+Shipped in v0.3.0 — closing the SEOPress-parity gap:
 
-**Known limitation**: `noindex`/`nofollow` are stored tri-state (`null` =
-inherit, `true`/`false` = explicit), but the current checkbox UI is
-binary — an unchecked box can't yet distinguish "explicitly allow
-indexing" from "no opinion, inherit the default." Both display
-unchecked. A proper tri-state control is a small follow-up, not done yet.
+- **Redirects** — `Redirect` model + `seo-redirects` middleware alias, admin CRUD screen. Same path-normalization rule WordPress's Redirection plugin used, so rules carried over from a migration match exactly as they did there.
+- **XML sitemaps** — config-registered sources (any model, not just pages), a record drops out automatically when its resolved SeoData says `noindex`.
+- **robots.txt** — settings-driven, editable via the same `settings_resolver` callable used for title templates.
+- **Pluggable schema types** — `Heaventree\Seo\Contracts\SchemaType`, three built in: `local_business` (generalized from the Restaurant-only original), `product`, `category` (new — the original site had neither, being a single-location restaurant with no catalog). A host app registers its own alongside or instead.
+- **Alt-text auditor** — config-driven coverage report (total/missing/sample), because "don't destroy years of SEO on migration" needs a way to *see* what didn't carry over, not just a place to fix it once found.
+- **Search-engine verification meta tags** (Google/Bing/Yandex/Pinterest/Facebook).
+- **Site-wide noindex** ("discourage search engines"), bound to the app URL it was enabled for so a copied database can't silently carry it into production.
 
-Not yet built: sitemaps, redirects, MCP adapter. See *Roadmap* below.
+**Known limitation, unchanged from v0.2.0**: `noindex`/`nofollow`'s tri-state storage (`null` = inherit) isn't yet reflected in the edit-screen checkbox UI.
 
 ## Security
 
-The admin routes are **not protected by any auth middleware by default**
-— `config('heaventree-seo.admin.middleware')` is `['web']` only. This
-package has no way to know which auth guard a host app uses (DAI and
-FADO already differ), so it refuses to guess. **You must add your own**
-before setting `admin.enabled` to `true`:
+Same as before — admin routes are **not protected by any auth middleware by default**. Add your own before enabling:
 
 ```php
 'middleware' => ['web', 'auth', 'can:manage-seo'],
-// or, for a named guard:
-'middleware' => ['web', 'auth:admin'],
 ```
 
-Left unset, these routes are reachable by anyone who finds the URL.
 
 ## Install
 
@@ -287,8 +263,13 @@ php tests/logic-harness.php
 | Blade + headless rendering | done |
 | Title templates | done |
 | Admin UI (list + edit, per record) | done |
+| Redirects | done |
+| Sitemaps | done |
+| robots.txt | done |
+| Schema types (LocalBusiness, Product, Category) | done |
+| Alt-text auditor | done |
+| Search-engine verification tags | done |
 | Tri-state noindex/nofollow control | next — small, current checkbox UI is a known simplification |
-| Schema presets (LocalBusiness, Product, Article, FAQ, Breadcrumb) | planned |
-| Sitemaps | planned |
-| Redirects | planned |
-| MCP adapter | planned — exposes the same tool contract as the WordPress plugin |
+| Schema types: Article, FAQ, Breadcrumb | planned |
+| Not yet tested against a live site | first real integration pass pending |
+

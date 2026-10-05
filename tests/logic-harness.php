@@ -24,10 +24,10 @@ namespace Harness {
 }
 
 namespace {
-    require '/workspace/heaventree-laravel-seo/src/SeoData.php';
-    require '/workspace/heaventree-laravel-seo/src/Support/TitleTemplate.php';
-    require '/workspace/heaventree-laravel-seo/src/Renderers/ArrayRenderer.php';
-    require '/workspace/heaventree-laravel-seo/src/Renderers/HtmlRenderer.php';
+    require '' . __DIR__ . '/../src/SeoData.php';
+    require '' . __DIR__ . '/../src/Support/TitleTemplate.php';
+    require '' . __DIR__ . '/../src/Renderers/ArrayRenderer.php';
+    require '' . __DIR__ . '/../src/Renderers/HtmlRenderer.php';
 
     use Heaventree\Seo\SeoData;
     use Heaventree\Seo\Renderers\ArrayRenderer;
